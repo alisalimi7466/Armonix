@@ -1,0 +1,10 @@
+{
+  "version": "0.5.0",
+  "tag": "v0.5.0",
+  "prerelease": true,
+  "architecture": "arm64",
+  "minimum_macos": "14.0",
+  "archive": "Armonix-macOS-AppleSilicon.zip",
+  "sha256": "53a2478d6360c7f090e9d690f9f02fbed1d586a542c0bd612163626e7ef732a2",
+  "source_commit": "fc7f9731f50e27d893635fb44554d623781e4b31"
+}
