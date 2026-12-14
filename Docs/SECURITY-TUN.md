@@ -1,0 +1,9 @@
+# Security notes — experimental privileged TUN adapter
+
+The adapter accepts only parent PID, UID and a session UUID, verifies parent ownership, and builds a fixed TUN-to-loopback-SOCKS configuration. The user proxy configuration is resolved/pinned and interface-bound in the non-root app. TLS validation remains enabled. The native bridge requires root; normal proxy operation does not.
+
+Temporary privileged binaries are copied to a root-owned 0700 directory and checked against the hashes read by the application plus their local signatures. This is integrity checking within an already-trusted local app, not Developer ID identity or Apple notarization. Ad-hoc signing cannot substitute for a trusted distribution chain.
+
+Per-session recovery metadata is root-owned, private, written before launching the privileged child and checked without following a state-file symlink. Recovery signals only root processes matching the exact per-session executable path, not a reused PID alone. DNS restoration avoids overwriting a value changed by another app. Unix control access is restricted by mode/ownership, peer UID, session ID, fixed-length commands, receive timeout and a bounded watcher count. Socket writes suppress SIGPIPE. No arbitrary commands/configurations are accepted over IPC. The main app uses a single window to avoid concurrent controllers manipulating global network state.
+
+These controls are source-reviewed and partially unit-tested. They have not had an independent audit or real privileged integration testing on this Mac. Route restoration after forced termination, crash recovery races, multiple active network services, IPv6/UDP/DNS behavior, sleep/wake and interactions with other VPNs require physical testing before production use. Kill-switch behavior and universal leak protection are not implemented. Existing Energy/Security notes in earlier releases do not constitute validation of this new privileged layer.

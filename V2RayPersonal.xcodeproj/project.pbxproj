@@ -1,0 +1,82 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+/* Begin PBXBuildFile section */
+		A10000000000000000000001 /* V2RayPersonalApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* V2RayPersonalApp.swift */; };
+		A10000000000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* ContentView.swift */; };
+        A20000000000000000000001 = {isa = PBXBuildFile; fileRef = B20000000000000000000001; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+        A20000000000000000000002 = {isa = PBXBuildFile; fileRef = B20000000000000000000002; };
+A30000000000000000000003 = {isa = PBXBuildFile; fileRef = B30000000000000000000003; };
+A30000000000000000000004 = {isa = PBXBuildFile; fileRef = B30000000000000000000004; };
+A30000000000000000000005 = {isa = PBXBuildFile; fileRef = B30000000000000000000005; };
+A30000000000000000000006 = {isa = PBXBuildFile; fileRef = B30000000000000000000006; };
+A30000000000000000000007 = {isa = PBXBuildFile; fileRef = B30000000000000000000007; };
+A30000000000000000000008 = {isa = PBXBuildFile; fileRef = B30000000000000000000008; };
+A30000000000000000000009 = {isa = PBXBuildFile; fileRef = B30000000000000000000009; };
+A30000000000000000000010 = {isa = PBXBuildFile; fileRef = B30000000000000000000010; };
+A30000000000000000000011 = {isa = PBXBuildFile; fileRef = B30000000000000000000011; };
+A30000000000000000000012 = {isa = PBXBuildFile; fileRef = B30000000000000000000012; };
+A40000000000000000000001 = {isa = PBXBuildFile; fileRef = B40000000000000000000001; };
+A30000000000000000000013 = {isa = PBXBuildFile; fileRef = B30000000000000000000013; };
+A30000000000000000000014 = {isa = PBXBuildFile; fileRef = B30000000000000000000014; };
+/* End PBXBuildFile section */
+/* Begin PBXFileReference section */
+		B10000000000000000000001 /* V2RayPersonalApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V2RayPersonalApp.swift; sourceTree = "<group>"; };
+		B10000000000000000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		B10000000000000000000003 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		C10000000000000000000001 /* V2RayPersonal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Armonix.app; sourceTree = BUILT_PRODUCTS_DIR; };
+        B20000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = compiled.mach-o.executable; name = xray; path = Vendor/Xray/xray; sourceTree = "<group>"; };
+        B20000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = folder; name = Core; path = Resources/Core; sourceTree = "<group>"; };
+B30000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreEngine.swift; sourceTree = "<group>"; };
+B30000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+B30000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigParser.swift; sourceTree = "<group>"; };
+B30000000000000000000006 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationResolver.swift; sourceTree = "<group>"; };
+B30000000000000000000007 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemProxy.swift; sourceTree = "<group>"; };
+B30000000000000000000008 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionClient.swift; sourceTree = "<group>"; };
+B30000000000000000000009 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceScene.swift; sourceTree = "<group>"; };
+B30000000000000000000010 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Security.swift; sourceTree = "<group>"; };
+B30000000000000000000011 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatencyProbe.swift; sourceTree = "<group>"; };
+B30000000000000000000012 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceNavigation.swift; sourceTree = "<group>"; };
+B40000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = image.icns; path = Resources/Armonix.icns; sourceTree = "<group>"; };
+B30000000000000000000013 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnergyPolicy.swift; sourceTree = "<group>"; };
+B30000000000000000000014 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalTunnel.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+D50000000000000000000001 = {isa = PBXShellScriptBuildPhase; buildActionMask = 2147483647; files = (); inputPaths = ("$(SRCROOT)/Helper/RootTunnel.swift", ); outputPaths = ("$(TARGET_BUILD_DIR)/$(EXECUTABLE_FOLDER_PATH)/Core/armonix-tun-helper", ); name = "Build TUN helper"; shellPath = /bin/sh; shellScript = "set -eu\nmkdir -p \"$TARGET_BUILD_DIR/$EXECUTABLE_FOLDER_PATH/Core\"\n/usr/bin/xcrun swiftc -O -module-cache-path \"$DERIVED_FILE_DIR/HelperModuleCache\" \"$SRCROOT/Helper/RootTunnel.swift\" -o \"$TARGET_BUILD_DIR/$EXECUTABLE_FOLDER_PATH/Core/armonix-tun-helper\"\nif [ \"${CODE_SIGNING_ALLOWED:-NO}\" = \"YES\" ]; then\n/usr/bin/codesign --force --sign \"${EXPANDED_CODE_SIGN_IDENTITY:--}\" --options runtime \"$TARGET_BUILD_DIR/$EXECUTABLE_FOLDER_PATH/Core/armonix-tun-helper\"\nfi\n"; runOnlyForDeploymentPostprocessing = 0; };
+/* Begin PBXCopyFilesBuildPhase section */
+        D20000000000000000000001 = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = Core; dstSubfolderSpec = 6; files = (A20000000000000000000001, ); name = "Embed Xray Core"; runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXCopyFilesBuildPhase section */
+/* Begin PBXFrameworksBuildPhase section */
+		D10000000000000000000001 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+/* Begin PBXGroup section */
+		E10000000000000000000001 = {isa = PBXGroup; children = (B40000000000000000000001, B20000000000000000000001, B20000000000000000000002, E10000000000000000000002 /* Sources */, B10000000000000000000003 /* Info.plist */, E10000000000000000000003 /* Products */, ); sourceTree = "<group>"; };
+		E10000000000000000000002 /* Sources */ = {isa = PBXGroup; children = (E10000000000000000000004 /* V2RayPersonal */, ); path = Sources; sourceTree = "<group>"; };
+		E10000000000000000000004 /* V2RayPersonal */ = {isa = PBXGroup; children = (B30000000000000000000004, B30000000000000000000014, B30000000000000000000013, B30000000000000000000012, B30000000000000000000011, B30000000000000000000010, B30000000000000000000009, B30000000000000000000008, B30000000000000000000007, B30000000000000000000006, B30000000000000000000005, B30000000000000000000003, B10000000000000000000001 /* V2RayPersonalApp.swift */, B10000000000000000000002 /* ContentView.swift */, ); path = V2RayPersonal; sourceTree = "<group>"; };
+		E10000000000000000000003 /* Products */ = {isa = PBXGroup; children = (C10000000000000000000001 /* V2RayPersonal.app */, ); name = Products; sourceTree = "<group>"; };
+/* End PBXGroup section */
+/* Begin PBXNativeTarget section */
+		F10000000000000000000001 /* V2RayPersonal */ = {isa = PBXNativeTarget; buildConfigurationList = G10000000000000000000001 /* Build configuration list for PBXNativeTarget "V2RayPersonal" */; buildPhases = (D10000000000000000000001 /* Frameworks */, H10000000000000000000001 /* Sources */, I10000000000000000000001 /* Resources */, D20000000000000000000001, D50000000000000000000001, ); buildRules = (); dependencies = (); name = V2RayPersonal; productName = V2RayPersonal; productReference = C10000000000000000000001 /* V2RayPersonal.app */; productType = "com.apple.product-type.application"; };
+/* End PBXNativeTarget section */
+/* Begin PBXProject section */
+		J10000000000000000000001 /* Project object */ = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2720; }; buildConfigurationList = G10000000000000000000002 /* Build configuration list for PBXProject "V2RayPersonal" */; compatibilityVersion = "Xcode 14.0"; developmentRegion = fa; hasScannedForEncodings = 0; knownRegions = (fa, en, Base, ); mainGroup = E10000000000000000000001; projectDirPath = ""; projectRoot = ""; targets = (F10000000000000000000001 /* V2RayPersonal */, ); };
+/* End PBXProject section */
+/* Begin PBXSourcesBuildPhase section */
+		H10000000000000000000001 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A30000000000000000000004, A30000000000000000000014, A30000000000000000000013, A30000000000000000000012, A30000000000000000000011, A30000000000000000000010, A30000000000000000000009, A30000000000000000000008, A30000000000000000000007, A30000000000000000000006, A30000000000000000000005, A30000000000000000000003, A10000000000000000000001 /* V2RayPersonalApp.swift in Sources */, A10000000000000000000002 /* ContentView.swift in Sources */, ); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+/* Begin PBXResourcesBuildPhase section */
+		I10000000000000000000001 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A40000000000000000000001, A20000000000000000000002, ); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+/* Begin XCBuildConfiguration section */
+		K10000000000000000000001 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; ARCHS = arm64; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Info.plist; MACOSX_DEPLOYMENT_TARGET = 14.0; MARKETING_VERSION = 1.0; PRODUCT_BUNDLE_IDENTIFIER = local.personal.V2RayPersonal; PRODUCT_NAME = Armonix; ENABLE_HARDENED_RUNTIME = YES; SDKROOT = macosx; SWIFT_VERSION = 5.0; }; name = Debug; };
+		K10000000000000000000002 /* Release */ = {isa = XCBuildConfiguration; buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; ARCHS = arm64; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Info.plist; MACOSX_DEPLOYMENT_TARGET = 14.0; MARKETING_VERSION = 1.0; PRODUCT_BUNDLE_IDENTIFIER = local.personal.V2RayPersonal; PRODUCT_NAME = Armonix; ENABLE_HARDENED_RUNTIME = YES; SDKROOT = macosx; SWIFT_VERSION = 5.0; }; name = Release; };
+/* End XCBuildConfiguration section */
+/* Begin XCConfigurationList section */
+		G10000000000000000000001 /* Build configuration list for PBXNativeTarget "V2RayPersonal" */ = {isa = XCConfigurationList; buildConfigurations = (K10000000000000000000001 /* Debug */, K10000000000000000000002 /* Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		G10000000000000000000002 /* XCConfigurationList for PBXProject "V2RayPersonal" */ = {isa = XCConfigurationList; buildConfigurations = (K10000000000000000000001 /* Debug */, K10000000000000000000002 /* Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = J10000000000000000000001 /* Project object */;
+}
