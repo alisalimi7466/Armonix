@@ -24,8 +24,10 @@ jobs:
           set -euo pipefail
           mkdir -p payload
           for file in Armonix-macOS-AppleSilicon.zip SHA256SUMS.txt INSTALL-fa.md RELEASE-NOTES.md release.json; do
-            gh api -H 'Accept: application/vnd.github.raw+json' \
-              "repos/${GITHUB_REPOSITORY}/contents/Distribution/${file}?ref=${GITHUB_SHA}" > "payload/${file}"
+            curl --fail --silent --show-error --location --retry 3 --proto '=https' \
+              -H "Authorization: Bearer ${GH_TOKEN}" -H 'Accept: application/vnd.github.raw+json' \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/contents/Distribution/${file}?ref=${GITHUB_SHA}" \
+              --output "payload/${file}"
           done
           (cd payload && sha256sum --strict --check SHA256SUMS.txt)
           python3 - <<'PYTHON'
