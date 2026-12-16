@@ -18,3 +18,13 @@ com.apple.DeveloperTools/
 *.mobileprovision
 *.keychain*
 *.log
+
+# Android local SDK, builds and private signing material
+Android/.gradle/
+Android/**/build/
+Android/local.properties
+Android/app/libs/
+*.jks
+*.keystore
+*.p12
+*.key
