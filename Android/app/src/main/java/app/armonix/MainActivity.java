@@ -38,10 +38,10 @@ public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle state){super.onCreate(state);try{profiles=new Vault(this).load();}catch(Exception e){readable=false;Toast.makeText(this,"Could not unlock saved profiles. Storage will not be overwritten.",Toast.LENGTH_LONG).show();}draw();}
     private void draw(){
         if(scene!=null)scene.visible(false);status=null;metrics=null;launch=null;
-        root=new LinearLayout(this);root.setOrientation(1);root.setPadding(dp(18),dp(10),dp(18),dp(12));root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.parseColor(light()?"#EFF7FA":"#09121E"),Color.parseColor(light()?"#D8E9EF":"#102937")}));
+        root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(18),dp(10),dp(18),dp(12));root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.parseColor(light()?"#EFF7FA":"#09121E"),Color.parseColor(light()?"#D8E9EF":"#102937")}));
         root.setOnApplyWindowInsetsListener((v,insets)->{if(Build.VERSION.SDK_INT>=30){android.graphics.Insets a=insets.getInsets(WindowInsets.Type.systemBars());v.setPadding(dp(18)+a.left,dp(10)+a.top,dp(18)+a.right,dp(12)+a.bottom);}else{v.setPadding(dp(18)+insets.getSystemWindowInsetLeft(),dp(10)+insets.getSystemWindowInsetTop(),dp(18)+insets.getSystemWindowInsetRight(),dp(12)+insets.getSystemWindowInsetBottom());}return insets;});
         TextView heading=text("A R M O N I X   ✦",26);heading.setTypeface(Typeface.create("sans-serif-rounded",Typeface.BOLD));root.addView(heading);
-        ScrollView scroll=new ScrollView(this);body=new LinearLayout(this);body.setOrientation(1);scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+        ScrollView scroll=new ScrollView(this);body=new LinearLayout(this);body.setOrientation(LinearLayout.VERTICAL);scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         final float[] down={0,0};scroll.setOnTouchListener((v,e)->{if(e.getAction()==MotionEvent.ACTION_DOWN){down[0]=e.getX();down[1]=e.getY();}if(e.getAction()==MotionEvent.ACTION_UP){float dx=e.getX()-down[0];if(Math.abs(dx)>dp(100)&&Math.abs(dx)>Math.abs(e.getY()-down[1])*1.8){tab=Math.max(0,Math.min(2,tab+(dx<0?1:-1)));draw();}}return false;});
         if(tab==0)home();else if(tab==1)configs();else settings();
         nav=new LinearLayout(this);String[] names={tr("خانه","Home"),tr("کانفیگ","Configs"),tr("تنظیمات","Settings")};
@@ -82,7 +82,7 @@ public final class MainActivity extends Activity {
     private String flag(String name){int[] points=name.codePoints().toArray();for(int i=0;i+1<points.length;i++)if(points[i]>=0x1F1E6&&points[i]<=0x1F1FF&&points[i+1]>=0x1F1E6&&points[i+1]<=0x1F1FF)return new String(points,i,2);return "🌐";}
     private void importDialog(){
         if(!readable||importing){message("Storage unavailable or import in progress");return;}
-        LinearLayout form=new LinearLayout(this);form.setOrientation(1);form.setPadding(dp(20),dp(8),dp(20),0);
+        LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);form.setPadding(dp(20),dp(8),dp(20),0);
         EditText name=new EditText(this);name.setHint(tr("نام اشتراک (اختیاری)","Subscription name (optional)"));form.addView(name);
         EditText input=new EditText(this);input.setHint("https://… / vless://… / trojan://… / JSON");input.setMinLines(4);input.setMaxLines(8);input.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);form.addView(input);
         new AlertDialog.Builder(this).setTitle(tr("مسیر تازه","New route")).setView(form).setPositiveButton(tr("افزودن","Import"),(a,b)->{

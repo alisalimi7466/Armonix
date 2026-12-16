@@ -16,13 +16,13 @@ public final class TunnelService extends VpnService {
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private final Handler main=new Handler(Looper.getMainLooper());
     @Override public int onStartCommand(Intent intent,int flags,int id){
-        if(intent==null||"STOP".equals(intent.getAction())){worker.execute(()->{cleanup();stopSelf();});return START_NOT_STICKY;}
+        if(intent==null||"STOP".equals(intent.getAction())){worker.execute(()->{cleanup();status="Ready for launch";stopSelf();});return START_NOT_STICKY;}
         if(starting||running)return START_NOT_STICKY;
         starting=true;status="Preparing tunnel…";
         NotificationManager nm=getSystemService(NotificationManager.class);nm.createNotificationChannel(new NotificationChannel("vpn","Armonix VPN",NotificationManager.IMPORTANCE_LOW));
         PendingIntent open=PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class),PendingIntent.FLAG_IMMUTABLE);
         PendingIntent stop=PendingIntent.getService(this,1,new Intent(this,TunnelService.class).setAction("STOP"),PendingIntent.FLAG_IMMUTABLE);
-        Notification n=new Notification.Builder(this,"vpn").setSmallIcon(app.armonix.R.drawable.rocket).setContentTitle("Armonix").setContentText("Personal VPN active • tap to open").setContentIntent(open).setOngoing(true).addAction(new Notification.Action.Builder(null,"Disconnect",stop).build()).build();
+        Notification n=new Notification.Builder(this,"vpn").setSmallIcon(app.armonix.R.drawable.rocket).setContentTitle("Armonix").setContentText("Personal VPN service • tap to open").setContentIntent(open).setOngoing(true).addAction(new Notification.Action.Builder(null,"Disconnect",stop).build()).build();
         startForeground(1,n);
         worker.execute(()->{
             try {
@@ -45,8 +45,8 @@ public final class TunnelService extends VpnService {
     private synchronized void cleanup(){
         try{if(core!=null)core.stopLoop();}catch(Exception ignored){}core=null;
         try{if(tun!=null)tun.close();}catch(Exception ignored){}tun=null;
-        running=ready=starting=false;status="Ready for launch";stopForeground(STOP_FOREGROUND_REMOVE);
+        running=ready=starting=false;stopForeground(STOP_FOREGROUND_REMOVE);
     }
-    @Override public void onRevoke(){worker.execute(()->{cleanup();stopSelf();});super.onRevoke();}
+    @Override public void onRevoke(){worker.execute(()->{cleanup();status="VPN permission revoked";stopSelf();});super.onRevoke();}
     @Override public void onDestroy(){worker.execute(this::cleanup);worker.shutdown();super.onDestroy();}
 }

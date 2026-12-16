@@ -12,6 +12,7 @@ android {
     }
     buildTypes { release { minifyEnabled false } }
     compileOptions { coreLibraryDesugaringEnabled true; sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    packaging { jniLibs { useLegacyPackaging = true } }
     testOptions { unitTests.returnDefaultValues = true }
 }
 dependencies {

@@ -31,6 +31,9 @@ jobs:
       - name: Tests, lint and unsigned release build
         working-directory: Android
         run: gradle --no-daemon :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease
+      - name: Show lint report
+        if: always()
+        run: cat Android/app/build/intermediates/lint_intermediate_text_report/release/lintReportRelease/lint-results-release.txt || true
       - name: Publish build tools for local private signing
         run: |
           set -euo pipefail
