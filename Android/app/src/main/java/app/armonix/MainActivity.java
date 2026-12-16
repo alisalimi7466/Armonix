@@ -112,7 +112,21 @@ public final class MainActivity extends Activity {
         String id=getSharedPreferences("settings",0).getString("device",null);if(id==null){id=UUID.randomUUID().toString();getSharedPreferences("settings",0).edit().putString("device",id).apply();}TextView device=text("Device ID\n"+id,14);device.setTextIsSelectable(true);add(device);
         add(text(tr("کانفیگ‌ها با Android Keystore رمزگذاری می‌شوند. خود اپ برای جلوگیری از حلقه از VPN مستثناست. این نسخه آلفاست؛ آزمون سرعت و همهٔ قابلیت‌های مک هنوز منتقل نشده‌اند.","Profiles are encrypted with Android Keystore. Armonix itself bypasses the VPN to prevent loops. Alpha: speed test and full Mac feature parity are pending."),14));
         add(text("Armonix 1.1 · Xray 26.12.11",13));
+        add(button(tr("بررسی به‌روزرسانی", "Check for updates"),this::checkUpdate));
     }
+    private boolean checkingUpdate=false;
+    private void checkUpdate(){
+        if(checkingUpdate)return;checkingUpdate=true;message(tr("در حال بررسی…","Checking…"));
+        worker.execute(()->{try{
+            JSONArray releases=new JSONArray(fetch("https://api.github.com/repos/alisalimi7466/Armonix/releases?per_page=20"));
+            String found=null;
+            for(int i=0;i<releases.length();i++){JSONObject release=releases.getJSONObject(i);String tag=release.optString("tag_name");if(release.optBoolean("draft")||!tag.matches("v[0-9]+(\\.[0-9]+)*")||!newer(tag.substring(1),"1.1"))continue;
+                JSONArray assets=release.optJSONArray("assets");if(assets==null)continue;for(int j=0;j<assets.length();j++)if("Armonix-Android-arm64.apk".equals(assets.getJSONObject(j).optString("name"))){found=tag;break;}if(found!=null)break;
+            }
+            String tag=found;runOnUiThread(()->{checkingUpdate=false;if(tag==null)message(tr("نسخهٔ شما به‌روز است: 1.1","You’re up to date: 1.1"));else new AlertDialog.Builder(this).setTitle("Armonix "+tag.substring(1)).setMessage(tr("نسخهٔ جدید را روی همین اپ نصب کن؛ اطلاعات با همان شناسه حفظ می‌شوند.","Install the new APK over this app to preserve its data.")).setPositiveButton(tr("دریافت آپدیت","Get update"),(a,b)->startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://github.com/alisalimi7466/Armonix/releases/tag/"+tag)))).setNegativeButton(tr("بعداً","Later"),null).show();});
+        }catch(Exception e){runOnUiThread(()->{checkingUpdate=false;message(tr("بررسی آپدیت ممکن نشد؛ اتصال اینترنت را بررسی کن.","Could not check for updates. Check your internet connection."));});}});
+    }
+    static boolean newer(String a,String b){String[] x=a.split("\\."),y=b.split("\\.");for(int i=0;i<Math.max(x.length,y.length);i++){int first=i<x.length?Integer.parseInt(x[i]):0,second=i<y.length?Integer.parseInt(y[i]):0;if(first!=second)return first>second;}return false;}
     private void message(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
     private final Runnable tick=new Runnable(){public void run(){if(!foreground)return;int state=TunnelService.running?2:TunnelService.starting?1:0;if(state!=drawnState){drawnState=state;updateLaunch();if(scene!=null)scene.invalidate();}if(status!=null)status.setText(TunnelService.status);
         if(tab==0&&TunnelService.running&&!statsBusy){statsBusy=true;long now=SystemClock.elapsedRealtime();double seconds=lastStats==0?2:Math.max(.5,(now-lastStats)/1000.0);lastStats=now;worker.execute(()->{try{long down=0,up=0;var core=TunnelService.core;if(core!=null)for(String row:core.queryAllOutboundTrafficStats().split(";")){String[] p=row.split(",");if(p.length==3&&p[0].equals("proxy")){if(p[1].equals("downlink"))down+=Long.parseLong(p[2]);else if(p[1].equals("uplink"))up+=Long.parseLong(p[2]);}}long d=down,u=up;runOnUiThread(()->{if(metrics!=null)metrics.setText(String.format(Locale.US,"↓ %.2f Mbps     ↑ %.2f Mbps",d*8/seconds/1e6,u*8/seconds/1e6));});}catch(Exception ignored){}finally{statsBusy=false;}});}handler.postDelayed(this,2000);}};

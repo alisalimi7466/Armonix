@@ -15,7 +15,7 @@ public class FlightRendererTest {
     @Test public void ignitionPrecedesLiftOffAndWorldKeepsMoving(){
         var idle=new FlightRenderer.Frame(100,false);assertEquals(0,idle.ignition,0);assertEquals(0,idle.camera,0);
         var zero=new FlightRenderer.Frame(0,true);assertEquals(0,zero.ignition,0);assertEquals(0,zero.lift,0);
-        var spark=new FlightRenderer.Frame(1,true),burn=new FlightRenderer.Frame(2.2,true);assertTrue(spark.ignition>0);assertTrue(spark.ignition<burn.ignition);assertEquals(0,burn.lift,0);
+        FlightRenderer.Frame spark=new FlightRenderer.Frame(1,true),burn=new FlightRenderer.Frame(2.2,true);assertTrue(spark.ignition>0);assertTrue(spark.ignition<burn.ignition);assertEquals(0,burn.lift,0);
         var lift=new FlightRenderer.Frame(5,true);assertTrue(lift.lift>0);assertTrue(lift.camera>0);
         assertTrue(new FlightRenderer.Frame(30,true).camera>new FlightRenderer.Frame(20,true).camera);
     }
