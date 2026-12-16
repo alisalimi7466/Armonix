@@ -18,7 +18,7 @@ public final class TunnelService extends VpnService {
     @Override public int onStartCommand(Intent intent,int flags,int id){
         if(intent==null||"STOP".equals(intent.getAction())){worker.execute(()->{cleanup();status="Ready for launch";stopSelf();});return START_NOT_STICKY;}
         if(starting||running)return START_NOT_STICKY;
-        starting=true;status="Preparing tunnel…";
+        startedAt=SystemClock.elapsedRealtime();starting=true;status="Preparing tunnel…";
         NotificationManager nm=getSystemService(NotificationManager.class);nm.createNotificationChannel(new NotificationChannel("vpn","Armonix VPN",NotificationManager.IMPORTANCE_LOW));
         PendingIntent open=PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class),PendingIntent.FLAG_IMMUTABLE);
         PendingIntent stop=PendingIntent.getService(this,1,new Intent(this,TunnelService.class).setAction("STOP"),PendingIntent.FLAG_IMMUTABLE);
@@ -36,7 +36,7 @@ public final class TunnelService extends VpnService {
                 // The core owns its duplicate; the service retains and closes the original descriptor.
                 int fd=ParcelFileDescriptor.dup(tun.getFileDescriptor()).detachFd();
                 try{core.startLoop(config,fd);}catch(Exception e){ParcelFileDescriptor.adoptFd(fd).close();throw e;}
-                running=true;starting=false;ready=false;download=upload=0;startedAt=SystemClock.elapsedRealtime();status="Tunnel active · checking internet…";
+                running=true;starting=false;ready=false;download=upload=0;status="Tunnel active · checking internet…";
                 try{core.measureDelay("https://www.gstatic.com/generate_204");ready=true;status="Connected · HTTPS verified";}catch(Exception e){status="Tunnel active · internet check failed";}
             }catch(Exception e){cleanup();status="Connection failed. Check config and server.";stopSelf();}
         });
