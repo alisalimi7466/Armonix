@@ -97,7 +97,7 @@ public final class MainActivity extends Activity {
         }).setNegativeButton(tr("انصراف","Cancel"),null).show();
     }
     private String fetch(String address)throws Exception{
-        for(int redirect=0;redirect<5;redirect++){URL url=new URL(address);if(!url.getProtocol().equals("https")||url.getUserInfo()!=null)throw new Exception("HTTPS required");HttpURLConnection c=(HttpURLConnection)url.openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(12000);c.setReadTimeout(12000);c.setRequestProperty("User-Agent","Armonix/0.1.0");
+        for(int redirect=0;redirect<5;redirect++){URL url=new URL(address);if(!url.getProtocol().equals("https")||url.getUserInfo()!=null)throw new Exception("HTTPS required");HttpURLConnection c=(HttpURLConnection)url.openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(12000);c.setReadTimeout(12000);c.setRequestProperty("User-Agent","Armonix/1.1");
             try{int status=c.getResponseCode();if(status>=300&&status<400){address=new URL(url,c.getHeaderField("Location")).toString();continue;}if(status!=200)throw new Exception("HTTP error");try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1){if(out.size()+n>2097152)throw new Exception("Subscription too large");out.write(b,0,n);}return new String(out.toByteArray(),StandardCharsets.UTF_8);}}finally{c.disconnect();}}
         throw new Exception("Too many redirects");
     }
@@ -111,7 +111,7 @@ public final class MainActivity extends Activity {
         add(button("DNS · "+getSharedPreferences("settings",0).getString("dns","1.1.1.1"),()->new AlertDialog.Builder(this).setTitle("DNS (reconnect to apply)").setItems(new String[]{"1.1.1.1","8.8.8.8"},(a,i)->{getSharedPreferences("settings",0).edit().putString("dns",i==0?"1.1.1.1":"8.8.8.8").apply();draw();}).show()));
         String id=getSharedPreferences("settings",0).getString("device",null);if(id==null){id=UUID.randomUUID().toString();getSharedPreferences("settings",0).edit().putString("device",id).apply();}TextView device=text("Device ID\n"+id,14);device.setTextIsSelectable(true);add(device);
         add(text(tr("کانفیگ‌ها با Android Keystore رمزگذاری می‌شوند. خود اپ برای جلوگیری از حلقه از VPN مستثناست. این نسخه آلفاست؛ آزمون سرعت و همهٔ قابلیت‌های مک هنوز منتقل نشده‌اند.","Profiles are encrypted with Android Keystore. Armonix itself bypasses the VPN to prevent loops. Alpha: speed test and full Mac feature parity are pending."),14));
-        add(text("Armonix Android 0.1.0-alpha · Xray 26.12.11",13));
+        add(text("Armonix 1.1 · Xray 26.12.11",13));
     }
     private void message(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
     private final Runnable tick=new Runnable(){public void run(){if(!foreground)return;int state=TunnelService.running?2:TunnelService.starting?1:0;if(state!=drawnState){drawnState=state;updateLaunch();if(scene!=null)scene.invalidate();}if(status!=null)status.setText(TunnelService.status);

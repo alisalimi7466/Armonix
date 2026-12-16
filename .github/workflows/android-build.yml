@@ -1,4 +1,4 @@
-name: Build Android alpha
+name: Build Armonix Android
 on:
   push:
     branches: [main]
@@ -37,7 +37,8 @@ jobs:
       - name: Publish build tools for local private signing
         run: |
           set -euo pipefail
-          mkdir -p Build
+          mkdir -p Build/flight-frames
+          cp Android/app/build/reports/flight-frames/*.png Build/flight-frames/
           cp Android/app/build/outputs/apk/release/app-release-unsigned.apk Build/Armonix-Android-unsigned.apk
           cp "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" Build/apksigner.jar
           (cd Build && sha256sum Armonix-Android-unsigned.apk apksigner.jar > SHA256SUMS.txt)
