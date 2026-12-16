@@ -11,6 +11,8 @@ struct ContentView: View {
     @StateObject private var engine = ProxyController()
     @StateObject private var store = AppModel()
     @StateObject private var energy = EnergyState()
+    @State private var checkingUpdate = false
+    @State private var launchDate: Date?
     @State private var tab = 0
     @State private var showImport = false
     @Environment(\.colorScheme) private var scheme
@@ -93,13 +95,13 @@ struct ContentView: View {
                 Text(engine.internetReady ? L("مسیر اینترنت بررسی شد. حالا آرام و سبک ادامه بده.", "Internet route verified. Keep moving, effortlessly.") : L("یک مسیر انتخاب کن؛ ما رو به بالا حرکت می‌کنیم.", "Choose a route. We’ll take it from here."))
                     .font(.callout).foregroundStyle(.secondary)
             }
-            SpaceScene(active: engine.busy, connected: engine.internetReady, reduceMotion: store.reducedMotion || !energy.policy.animate, flightStart: engine.connectedAt, frameInterval: energy.policy.frameInterval)
-                .frame(height: 270)
+            SpaceScene(active: engine.busy || store.connecting, connected: engine.internetReady, reduceMotion: store.reducedMotion, flightStart: launchDate, frameInterval: energy.policy.frameInterval, paused: !energy.policy.animate)
+                .frame(height: 330)
             Button {
                 Task {
                     if engine.busy { await store.disconnect(engine) }
                     else if store.selected == nil { tab = 1; showImport = true }
-                    else { await store.connect(engine) }
+                    else { launchDate = Date(); await store.connect(engine) }
                 }
             } label: {
                 HStack(spacing: 10) {
@@ -374,6 +376,11 @@ struct ContentView: View {
                 Text(L("شناسهٔ این نصب است، نه سریال دستگاه. کلید خصوصی در Keychain نگه‌داری می‌شود؛ این کلید عمومی با کلید Reality سرور فرق دارد.", "Identifies this installation, not your hardware. Private key stays in Keychain. This is separate from a server’s Reality key."))
                     .font(.caption).foregroundStyle(.secondary)
             }.panel(dark: dark)
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Armonix " + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.1")).font(.headline)
+                Button(checkingUpdate ? L("در حال بررسی…", "Checking…") : L("بررسی به‌روزرسانی", "Check for updates")) { Task { await checkUpdate() } }.disabled(checkingUpdate)
+                Text(L("نسخهٔ جدید با همان نام و شناسه روی اپ فعلی نصب می‌شود. نصب نسخهٔ دانلودشده نیاز به تأیید شما دارد.", "Updates retain the same app name and identity. Installing a downloaded update requires your confirmation.")).font(.caption).foregroundStyle(.secondary)
+            }.panel(dark: dark)
             speedPanel
             DisclosureGroup(L("گزارش اتصال", "Connection log")) {
                 ScrollView {
@@ -384,6 +391,28 @@ struct ContentView: View {
                 Text(L("گزارش ممکن است آدرس سرور را داشته باشد.", "Logs may include server addresses.")).font(.caption).foregroundStyle(.secondary)
             }.panel(dark: dark)
         }
+    }
+    private func checkUpdate() async {
+        checkingUpdate = true; defer { checkingUpdate = false }
+        do {
+            var request = URLRequest(url: URL(string: "https://api.github.com/repos/alisalimi7466/Armonix/releases?per_page=20")!)
+            request.timeoutInterval = 20
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard (response as? HTTPURLResponse)?.statusCode == 200, data.count < 2_000_000,
+                  let releases = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { throw URLError(.badServerResponse) }
+            let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.1"
+            let candidate = releases.first { release in
+                guard release["draft"] as? Bool != true, let tag = release["tag_name"] as? String,
+                      tag.range(of: #"^v[0-9]+(\.[0-9]+)*$"#, options: .regularExpression) != nil,
+                      String(tag.dropFirst()).compare(current, options: .numeric) == .orderedDescending,
+                      let assets = release["assets"] as? [[String: Any]] else { return false }
+                return assets.contains { $0["name"] as? String == "Armonix-macOS-AppleSilicon.zip" }
+            }
+            if let candidate, let tag = candidate["tag_name"] as? String,
+               let url = URL(string: "https://github.com/alisalimi7466/Armonix/releases/tag/" + tag) {
+                NSWorkspace.shared.open(url)
+            } else { store.notice = L("نسخهٔ شما به‌روز است: ", "You’re up to date: ") + current }
+        } catch { store.notice = L("بررسی به‌روزرسانی ممکن نشد؛ اتصال اینترنت را بررسی کن.", "Could not check for updates. Check your internet connection.") }
     }
     private func settingRow<Control: View>(_ title: String, symbol: String, @ViewBuilder control: () -> Control) -> some View {
         HStack { Label(title, systemImage: symbol); Spacer(); control() }

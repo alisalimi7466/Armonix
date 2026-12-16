@@ -63,7 +63,7 @@ import CryptoKit
         precondition(EnergyPolicy(sleeping: true).metricsInterval == nil)
         precondition(EnergyPolicy(lowPower: true).metricsInterval == 5)
         precondition(EnergyPolicy(lowPower: true).animate)
-        precondition(EnergyPolicy(lowPower: true).frameInterval == 0.1)
+        precondition(EnergyPolicy(lowPower: true).frameInterval == 1.0 / 12)
         precondition(!EnergyPolicy(visible: false).animate)
         precondition(EnergyPolicy(thermalPressure: true).metricsInterval == 10)
         precondition(EnergyPolicy(lowPower: true).probeConcurrency == 1)

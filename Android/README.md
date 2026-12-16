@@ -1,8 +1,8 @@
-# Armonix Android 0.1.0-alpha
+# Armonix 1.1
 
 Native personal Android app, Android 8+ (API 26), with a continuous space scene, Home/Configs/Settings, Persian/English, light/dark mode, encrypted local profile storage, VLESS/Trojan links and full Xray JSON, HTTPS/base64/JSON subscriptions, flags from profile names, subscription filters and real HTTPS latency sorting.
 
-This is an early Android alpha, not feature parity with macOS. Physical-device VPN, IPv6/UDP, suspend/resume and network-change testing are pending. No kill switch claim. Speed test, subscription refresh, public-key identity and full protocol-link coverage are pending. Invalid entries are skipped; no successful import is reported unless at least one supported profile exists. Logs are disabled; imported inbounds, file logs, routing and local file references are not executed. The first supported proxy outbound is used for all tunnel traffic. App backup is disabled. Credentials are encrypted with an Android Keystore AES-GCM key.
+This Android port is still experimental, not feature parity with macOS. Physical-device VPN, IPv6/UDP, suspend/resume and network-change testing are pending. No kill switch claim. Speed test, subscription refresh, public-key identity and full protocol-link coverage are pending. Invalid entries are skipped; no successful import is reported unless at least one supported profile exists. Logs are disabled; imported inbounds, file logs, routing and local file references are not executed. The first supported proxy outbound is used for all tunnel traffic. App backup is disabled. Credentials are encrypted with an Android Keystore AES-GCM key.
 
 Android VpnService creates both IPv4 and IPv6 default routes and hands a duplicate TUN descriptor to the embedded Xray core. Armonix's own package is excluded to avoid routing loops: its subscription retrieval and core sockets use the underlying network. Other apps use the VPN while it is active. Internet verification uses an HTTPS probe through Xray, not merely a running service indicator. Each profile latency test creates an independent Xray probe instance, sequentially to bound resources.
 

@@ -1,154 +1,152 @@
 import SwiftUI
+import AppKit
 
-/// All artwork is vector based; no video, textures or network assets.
-struct SpaceScene: View {
+/// Every position is derived from one monotonic launch clock, never an implicit layout animation.
+struct FlightFrame {
+    let ignition: Double, lift: Double, camera: Double, sky: Double
+    static func smooth(_ value: Double) -> Double { let x = min(1, max(0, value)); return x*x*(3-2*x) }
+    init(seconds: Double, active: Bool) {
+        let t = active ? max(0, seconds) : 0
+        ignition = active ? Self.smooth((t-0.45)/1.8) : 0
+        lift = active ? Self.smooth((t-2.4)/6.0) : 0
+        camera = active ? 150*Self.smooth((t-3.0)/5.0) + max(0,t-8)*42 : 0
+        sky = active ? Self.smooth((t-3)/12) : 0
+    }
+}
+
+struct SpaceScene: NSViewRepresentable {
     let active: Bool
     let connected: Bool
     let reduceMotion: Bool
     var flightStart: Date? = nil
-    var frameInterval: TimeInterval = 1.0 / 20
+    var frameInterval: TimeInterval = 1.0/24
+    var paused = false
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
-    @Environment(\.colorScheme) private var scheme
-    @State private var launchDate = Date()
-    private var motion: Bool { !reduceMotion && !systemReduceMotion }
-    private let cyan = Color(red: 0.31, green: 0.82, blue: 0.82)
-    var body: some View {
-        GeometryReader { geometry in
-            ZStack {
-                RadialGradient(colors: [cyan.opacity(0.13), .clear], center: .center, startRadius: 0, endRadius: 165)
-                TimelineView(.animation(minimumInterval: frameInterval, paused: !active || !motion)) { context in
-                    let t = active ? (motion ? max(0, context.date.timeIntervalSince(launchDate)) : 12) : 0
-                    let altitude = active ? min(1, t / 10) : 0
-                    ZStack {
-                    Canvas { drawing, size in
-                        for index in 0..<42 {
-                            let x = Double((index * 97 + 13) % 997) / 997 * size.width
-                            let originY = Double((index * 61 + 31) % 211)
-                            let y = (originY + t.truncatingRemainder(dividingBy: 30) * 16).truncatingRemainder(dividingBy: max(1, size.height))
-                            let width: Double = index % 5 == 0 ? 2.5 : 1.3
-                            let height = active && motion ? Double(index % 3 + 2) * 3 : width
-                            let rect = CGRect(x: x, y: y, width: width, height: height)
-                            drawing.fill(Path(roundedRect: rect, cornerRadius: width), with: .color(cyan.opacity(index % 3 == 0 ? 0.5 : 0.22)))
-                        }
-                        // Atmosphere, cloud layers and the surface descend as the craft rises.
-                        let ground = size.height - 30 + altitude * size.height * 1.2
-                        let earth = CGRect(x: -size.width * 0.15, y: ground, width: size.width * 1.3, height: size.width * 0.55)
-                        drawing.fill(Path(ellipseIn: earth), with: .linearGradient(Gradient(colors: [.teal.opacity(0.7), .blue.opacity(0.25), .indigo.opacity(0.2)]), startPoint: CGPoint(x: 0, y: ground), endPoint: CGPoint(x: 0, y: ground + 120)))
-                        drawing.stroke(Path(ellipseIn: earth.insetBy(dx: -5, dy: -5)), with: .color(cyan.opacity(0.4)), lineWidth: 3)
-                        let pad = CGRect(x: size.width / 2 - 58, y: ground - 8, width: 116, height: 9)
-                        drawing.fill(Path(roundedRect: pad, cornerRadius: 4), with: .color(.gray.opacity(0.6)))
-                        for i in 0..<7 {
-                            let cx = Double(i) * size.width / 6
-                            let cy = ground - 25 - Double(i % 3) * 31
-                            drawing.fill(Path(ellipseIn: CGRect(x: cx - 40, y: cy, width: 100, height: 17)), with: .color(.white.opacity(max(0, 0.11 - altitude * 0.25))))
-                        }
-                        if active {
-                            for i in 0..<18 {
-                                let age = (t * 1.7 + Double(i) / 18).truncatingRemainder(dividingBy: 1)
-                                let x = size.width / 2 + sin(Double(i) * 2.4) * age * 28
-                                let y = size.height / 2 + 5 + age * 100
-                                drawing.fill(Path(ellipseIn: CGRect(x: x, y: y, width: 2, height: 4)), with: .color(.orange.opacity((1-age)*0.7)))
-                            }
-                        }
-                    }
-                VStack(spacing: 0) {
-                    Spacecraft()
-                        .frame(width: 90, height: 122)
-                        .shadow(color: cyan.opacity(active ? 0.32 : 0.10), radius: 18)
-                    if active {
-                        Flame().fill(LinearGradient(colors: [.yellow, .orange, .red.opacity(0.85), .clear], startPoint: .top, endPoint: .bottom))
-                            .frame(width: motion ? 30 + sin(t * 11) * 3 : 30, height: motion ? 64 + sin(t * 14) * 12 : 40).offset(y: -8)
-                            .shadow(color: .red.opacity(0.65), radius: 13)
-                    } else { Color.clear.frame(width: 25, height: 35) }
-                }
-                .offset(y: active ? -38 + (motion ? sin(t * 1.8) * 4 : 0) : 46)
-                .animation(motion ? .easeInOut(duration: 9) : nil, value: active)
-                Astronaut().frame(width: 38, height: 56)
-                    .rotationEffect(.degrees(active ? -12 + (motion ? sin(t * 1.1) * 5 : 0) : 12))
-                    .offset(x: min(geometry.size.width * 0.29, 135), y: active ? -38 : 25)
-                    .animation(motion ? .easeInOut(duration: 1) : nil, value: active)
-                    }
-                }
-                VStack {
-                    HStack {
-                        Text(connected ? L("مدار برقرار", "ORBIT ESTABLISHED") : active ? L("در حال صعود", "ASCENDING") : L("سکوی پرتاب", "LAUNCH PAD"))
-                            .font(.system(size: 9, weight: .semibold, design: .monospaced)).tracking(2).foregroundStyle(cyan.opacity(0.8))
-                        Spacer()
-                        Image(systemName: "sparkle").foregroundStyle(cyan.opacity(0.5))
-                    }
-                    Spacer()
-                }.padding(.horizontal, 24).padding(.top, 8)
+    func makeNSView(context: Context) -> FlightView { FlightView() }
+    func updateNSView(_ view: FlightView, context: Context) {
+        view.configure(active: active, reduced: reduceMotion || systemReduceMotion,
+                       paused: paused, interval: frameInterval, start: flightStart)
+    }
+    static func dismantleNSView(_ view: FlightView, coordinator: ()) { view.stopClock() }
+}
+
+final class FlightView: NSView {
+    override var isFlipped: Bool { true }
+    private var timer: Timer?
+    private var active = false, reduced = false, paused = false
+    private var interval = 1.0/24, launchUptime = ProcessInfo.processInfo.systemUptime
+    private var sessionDate: Date?
+    private(set) var renderedFrames = 0
+    private(set) var timerFires = 0
+    var previewTime: Double?
+    override init(frame: NSRect) { super.init(frame: frame); setAccessibilityLabel("Armonix · spacecraft launch through the atmosphere") }
+    required init?(coder: NSCoder) { fatalError("Not supported") }
+    func configure(active: Bool, reduced: Bool, paused: Bool, interval: Double, start: Date?) {
+        if active && (!self.active || (start != nil && start != sessionDate)) {
+            launchUptime = ProcessInfo.processInfo.systemUptime - max(0, start.map { Date().timeIntervalSince($0) } ?? 0)
+        }
+        let changed = self.interval != interval
+        self.active=active; self.reduced=reduced; self.paused=paused; self.interval=interval; sessionDate=start
+        if changed { stopClock() }; refreshClock(); needsDisplay=true
+    }
+    override func viewDidMoveToWindow() { super.viewDidMoveToWindow(); refreshClock() }
+    func stopClock() { timer?.invalidate(); timer=nil }
+    private func refreshClock() {
+        guard window != nil, active, !reduced, !paused else { stopClock(); return }
+        guard timer == nil else { return }
+        let t = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
+            guard let self else { return }; self.timerFires += 1
+            guard let window=self.window, window.isVisible, !window.isMiniaturized, !self.isHiddenOrHasHiddenAncestor else { return }
+            self.needsDisplay=true; self.displayIfNeeded()
+        }
+        RunLoop.main.add(t, forMode: .common); timer=t
+    }
+    override func draw(_ dirtyRect: NSRect) {
+        renderedFrames += 1
+        let t = previewTime ?? (reduced ? 0 : max(0, ProcessInfo.processInfo.systemUptime-launchUptime))
+        drawFlight(seconds: t, active: active)
+    }
+    func drawFlight(seconds t: Double, active: Bool) {
+        let f=FlightFrame(seconds: t, active: active), w=bounds.width, h=bounds.height
+        guard w>0,h>0 else { return }
+        let sx=w/720, sy=h/360
+        NSGraphicsContext.saveGraphicsState()
+        let transform=AffineTransform(scaleByX: sx, byY: sy); (transform as NSAffineTransform).concat()
+        func color(_ r: Double,_ g: Double,_ b: Double,_ a: Double=1) -> NSColor { NSColor(calibratedRed:r,green:g,blue:b,alpha:a) }
+        func rect(_ x: Double,_ y: Double,_ width: Double,_ height: Double,_ c: NSColor,_ radius: Double=0) {
+            c.setFill(); NSBezierPath(roundedRect:NSRect(x:x,y:y,width:width,height:height),xRadius:radius,yRadius:radius).fill()
+        }
+        func ellipse(_ x: Double,_ y: Double,_ width: Double,_ height: Double,_ c:NSColor) { c.setFill(); NSBezierPath(ovalIn:NSRect(x:x,y:y,width:width,height:height)).fill() }
+        func label(_ text:String,_ x:Double,_ y:Double,_ size:Double,_ c:NSColor) {
+            (text as NSString).draw(at:NSPoint(x:x,y:y),withAttributes:[.font:NSFont.monospacedSystemFont(ofSize:size,weight:.medium),.foregroundColor:c])
+        }
+        let top=color(0.06-0.04*f.sky,0.22-0.19*f.sky,0.34-0.27*f.sky)
+        let bottom=color(0.18-0.15*f.sky,0.48-0.40*f.sky,0.60-0.48*f.sky)
+        NSGradient(starting:top,ending:bottom)?.draw(in:NSRect(x:0,y:0,width:720,height:360),angle:90)
+        let travel=f.camera
+        for i in 0..<62 {
+            let x=Double((i*97+19)%713), origin=Double((i*67+23)%359)
+            let y=(origin+travel*0.44+(active ? max(0,t-8)*8 : 0)).truncatingRemainder(dividingBy:360)
+            rect(x,y,i%5==0 ? 2:1,active && f.lift>0 ? 2+f.lift*5:2,color(0.72,0.91,1,0.10+f.sky*0.65),1)
+        }
+        let ground=305+travel
+        // Fixed world layers move down through the camera, so the ascent remains legible in 2D.
+        for (i,alt) in [160.0,380,650,950].enumerated() {
+            let y=305-alt+travel
+            if y > -180 && y < 380 {
+                rect(0,y-140,720,140,color(0.25,0.68,0.9,0.05))
+                rect(22,y,676,1,color(0.61,0.86,0.95,0.24))
+                label(["LOWER ATMOSPHERE","STRATOSPHERE","UPPER ATMOSPHERE","EDGE OF SPACE"][i],24,y+7,9,color(0.78,0.92,1,0.68))
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .clipped()
         }
-        .onAppear { launchDate = flightStart ?? Date() }
-        .onChange(of: active) { _, isActive in
-            if isActive { launchDate = flightStart ?? Date() }
-        }
-        
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(active ? L("فضاپیما در حال صعود به مدار", "Spacecraft ascending to orbit") : L("فضاپیما و فضانورد روی سکوی پرتاب", "Spacecraft and astronaut ready for launch"))
-    }
-}
-private struct RocketHull: Shape {
-    func path(in r: CGRect) -> Path {
-        var p = Path()
-        p.move(to: CGPoint(x: r.midX, y: 0))
-        p.addCurve(to: CGPoint(x: r.width * 0.76, y: r.height), control1: CGPoint(x: r.width * 0.9, y: r.height * 0.3), control2: CGPoint(x: r.width * 0.85, y: r.height * 0.7))
-        p.addLine(to: CGPoint(x: r.width * 0.24, y: r.height))
-        p.addCurve(to: CGPoint(x: r.midX, y: 0), control1: CGPoint(x: r.width * 0.15, y: r.height * 0.7), control2: CGPoint(x: r.width * 0.1, y: r.height * 0.3))
-        p.closeSubpath(); return p
-    }
-}
-private struct RocketFin: Shape {
-    func path(in r: CGRect) -> Path {
-        var p = Path(); p.move(to: CGPoint(x: r.width, y: 0)); p.addLine(to: CGPoint(x: 0, y: r.height * 0.8)); p.addLine(to: CGPoint(x: 0, y: r.height)); p.addLine(to: CGPoint(x: r.width, y: r.height * 0.8)); p.closeSubpath(); return p
-    }
-}
-private struct Spacecraft: View {
-    var body: some View {
-        ZStack(alignment: .bottom) {
-            HStack(spacing: 26) {
-                RocketFin().fill(Color.teal).frame(width: 22, height: 54)
-                RocketFin().fill(Color.cyan.opacity(0.8)).frame(width: 22, height: 54).scaleEffect(x: -1)
-            }
-            RocketHull().fill(LinearGradient(colors: [Color(white: 0.64), .white, Color(white: 0.80)], startPoint: .leading, endPoint: .trailing))
-                .frame(width: 62, height: 116)
-            VStack(spacing: 13) {
-                Circle().fill(Color(red: 0.05, green: 0.18, blue: 0.24)).frame(width: 25, height: 25)
-                    .overlay(Circle().stroke(Color.cyan.opacity(0.8), lineWidth: 3))
-                    .overlay(Capsule().fill(.white.opacity(0.6)).frame(width: 3, height: 9).rotationEffect(.degrees(35)).offset(x: -5, y: -4))
-                HStack(spacing: 7) {
-                    ForEach(0..<3) { _ in Capsule().fill(Color.gray.opacity(0.6)).frame(width: 2, height: 19) }
+        for layer in 0..<5 {
+            let y=ground-95-Double(layer)*210
+            if y > -35 && y < 390 {
+                for i in 0..<8 {
+                    let x=Double(i)*108+Double(layer%2)*37-42
+                    ellipse(x,y+Double(i%3)*9,125,22,color(0.91,0.98,1,0.20-Double(layer)*0.024))
+                    ellipse(x+18,y-8+Double(i%3)*9,64,28,color(0.91,0.98,1,0.16))
                 }
-                Text("A").font(.system(size: 10, weight: .black, design: .rounded)).foregroundStyle(.teal)
-                RoundedRectangle(cornerRadius: 2).fill(Color(red: 0.12, green: 0.23, blue: 0.28)).frame(width: 29, height: 10)
-                    .overlay(HStack(spacing: 3) { ForEach(0..<4) { _ in Rectangle().fill(.orange).frame(width: 3, height: 5) } })
-            }.padding(.bottom, 3)
+            }
         }
-    }
-}
-private struct Flame: Shape {
-    func path(in r: CGRect) -> Path {
-        var p = Path(); p.move(to: .zero)
-        p.addQuadCurve(to: CGPoint(x: r.midX, y: r.height), control: CGPoint(x: 0, y: r.height * 0.55))
-        p.addQuadCurve(to: CGPoint(x: r.width, y: 0), control: CGPoint(x: r.width, y: r.height * 0.55))
-        p.closeSubpath(); return p
-    }
-}
-private struct Astronaut: View {
-    var body: some View {
-        VStack(spacing: -3) {
-            Circle().fill(Color(white: 0.93)).frame(width: 27, height: 27)
-                .overlay(RoundedRectangle(cornerRadius: 7).fill(LinearGradient(colors: [Color.cyan.opacity(0.7), Color(red: 0.07, green: 0.15, blue: 0.25)], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(width: 21, height: 14))
-            RoundedRectangle(cornerRadius: 6).fill(Color(white: 0.87)).frame(width: 22, height: 21)
-                .overlay(RoundedRectangle(cornerRadius: 2).fill(.teal).frame(width: 10, height: 7))
-            HStack(spacing: 5) { Capsule().fill(Color(white: 0.84)); Capsule().fill(Color(white: 0.84)) }.frame(width: 20, height: 13)
+        ellipse(-130,ground,980,340,color(0.06,0.25,0.28))
+        ellipse(-130,ground+12,980,340,color(0.05,0.17,0.22))
+        rect(284,ground-3,152,8,color(0.48,0.63,0.67),3)
+        for i in 0..<9 { rect(294+Double(i)*16,ground-2,7,5,color(0.92,0.70,0.33)) }
+        rect(279,ground-89,7,89,color(0.32,0.51,0.57),2)
+        rect(279,ground-89,48,5,color(0.32,0.51,0.57),2)
+        let base=299-f.lift*126+(active ? sin(t*2)*f.lift*2:0)
+        // Exhaust grows from zero while the craft is still resting on its launch pad.
+        if f.ignition>0 {
+            let length=f.ignition*(55+sin(t*17)*8), width=f.ignition*(14+sin(t*13)*2)
+            let flame=NSBezierPath(); flame.move(to:NSPoint(x:360-width,y:base))
+            flame.curve(to:NSPoint(x:360,y:base+length),controlPoint1:NSPoint(x:347,y:base+length*0.55),controlPoint2:NSPoint(x:357,y:base+length*0.8))
+            flame.curve(to:NSPoint(x:360+width,y:base),controlPoint1:NSPoint(x:364,y:base+length*0.8),controlPoint2:NSPoint(x:374,y:base+length*0.5));flame.close()
+            color(1,0.20,0.08,f.ignition).setFill();flame.fill()
+            ellipse(354,base,12,length*0.65,color(1,0.72,0.20,f.ignition))
+            for i in 0..<12 {
+                let a=(t*0.7+Double(i)/12).truncatingRemainder(dividingBy:1)
+                let x=360+sin(Double(i)*2.1)*a*(30+40*(1-f.lift))
+                ellipse(x,base+a*65,3+6*a,4+4*a,color(1,0.54,0.24,(1-a)*0.38*f.ignition))
+            }
         }
-        .overlay(alignment: .leading) { Capsule().fill(Color.gray.opacity(0.9)).frame(width: 6, height: 20).offset(x: -4, y: 3) }
-        .overlay(alignment: .trailing) { Capsule().fill(.white).frame(width: 7, height: 21).rotationEffect(.degrees(-28)).offset(x: 5, y: 2) }
-        .overlay { Circle().fill(.orange).frame(width: 4, height: 4).offset(x: 5, y: 7) }
-        .shadow(color: .cyan.opacity(0.1), radius: 5)
+        // Rocket local coordinates: engine at zero, nose 108 units above it.
+        NSGraphicsContext.saveGraphicsState();let local=AffineTransform(translationByX:360,byY:base);(local as NSAffineTransform).concat()
+        let fins=NSBezierPath();fins.move(to:NSPoint(x:-18,y:-49));fins.line(to:NSPoint(x:-40,y:1));fins.line(to:NSPoint(x:40,y:1));fins.line(to:NSPoint(x:18,y:-49));fins.close();color(0.24,0.80,0.73).setFill();fins.fill()
+        let hull=NSBezierPath();hull.move(to:NSPoint(x:0,y:-108));hull.curve(to:NSPoint(x:22,y:-2),controlPoint1:NSPoint(x:37,y:-73),controlPoint2:NSPoint(x:29,y:-32));hull.line(to:NSPoint(x:-22,y:-2));hull.curve(to:NSPoint(x:0,y:-108),controlPoint1:NSPoint(x:-29,y:-32),controlPoint2:NSPoint(x:-37,y:-73));hull.close()
+        NSGradient(starting:color(0.63,0.74,0.81),ending:.white)?.draw(in:hull,angle:0)
+        ellipse(-14,-79,28,28,color(0.13,0.80,0.83));ellipse(-11,-76,22,22,color(0.03,0.15,0.24));ellipse(-7,-72,4,9,color(0.77,0.96,1))
+        for i in -1...1 { rect(Double(i)*6-1,-40,2,15,color(0.45,0.56,0.63),1) }
+        label("A",-4,-23,14,color(0.03,0.39,0.40));rect(-16,-7,32,8,color(0.06,0.17,0.23),2)
+        NSGraphicsContext.restoreGraphicsState()
+        // Astronaut remains on the ground until lift-off, then floats alongside the craft.
+        let ay=(ground-28)*(1-f.lift)+(base-40+sin(t*1.3)*5)*f.lift
+        ellipse(457,ay-29,29,29,color(0.91,0.96,0.98));rect(461,ay-20,21,11,color(0.06,0.27,0.37),5)
+        rect(460,ay,23,24,color(0.84,0.91,0.95),6);rect(466,ay+5,11,8,color(0.17,0.62,0.61),2)
+        rect(457,ay+20,8,17,color(0.80,0.87,0.92),3);rect(477,ay+20,8,17,color(0.80,0.87,0.92),3)
+        rect(452,ay+2,7,22,color(0.67,0.76,0.82),3);rect(485,ay-1,7,22,color(0.88,0.94,0.97),3)
+        label(!active ? "LAUNCH PAD" : t<2.4 ? "IGNITION" : t<9 ? "LIFT-OFF" : "ASCENDING",24,20,11,color(0.78,0.96,1))
+        NSGraphicsContext.restoreGraphicsState()
     }
+    deinit { timer?.invalidate() }
 }

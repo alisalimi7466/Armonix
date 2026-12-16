@@ -1,3 +1,9 @@
+# Armonix 1.1
+
+Armonix keeps one app name, with version 1.1 on macOS and Android. The launch sequence now begins on a ground pad without a flame, ramps ignition, lifts off, and crosses animated atmospheric layers into space. See the latest release for both installers and an animated preview. Updates preserve the existing bundle/package identities. Check for updates in Settings opens newer GitHub releases for download and normal OS-approved installation.
+
+macOS: Apple Silicon / macOS 14+. Android: ARM64 / Android 8+. The network-testing limitations below remain applicable. macOS Keychain approval and network administrator authorization are separate; server selection no longer rewrites Keychain credentials.
+
 # Armonix 0.5.1
 
 Continuous space animation restored during connection. Hidden windows pause rendering; Low Power Mode uses 10 fps. Existing experimental TUN limitations still apply.

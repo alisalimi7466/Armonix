@@ -1,15 +1,13 @@
-name: Publish Armonix 0.5.1
+name: Publish Armonix
 on:
   push:
     branches: [main]
-    paths:
-      - Distribution/release.json
-      - .github/workflows/publish-release.yml
+    paths: ['Distribution/release.json', '.github/workflows/publish-release.yml']
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: publish-armonix-v0.5.1
+  group: publish-armonix-v1.1
   cancel-in-progress: false
 jobs:
   publish:
@@ -18,32 +16,23 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Fetch immutable prepared release assets
-        shell: bash
+      - name: Fetch and verify prepared apps
         run: |
           set -euo pipefail
           mkdir -p payload
-          for file in Armonix-macOS-AppleSilicon.zip SHA256SUMS.txt INSTALL-fa.md RELEASE-NOTES.md release.json; do
+          for file in Armonix-macOS-AppleSilicon.zip Armonix-Android-arm64.apk Armonix-launch.gif SHA256SUMS.txt INSTALL-fa.md RELEASE-NOTES.md release.json; do
             curl --fail --silent --show-error --location --retry 3 --proto '=https' \
               -H "Authorization: Bearer ${GH_TOKEN}" -H 'Accept: application/vnd.github.raw+json' \
               "https://api.github.com/repos/${GITHUB_REPOSITORY}/contents/Distribution/${file}?ref=${GITHUB_SHA}" \
               --output "payload/${file}"
           done
           (cd payload && sha256sum --strict --check SHA256SUMS.txt)
-          python3 - <<'PYTHON'
-          import json, hashlib, pathlib
-          p = pathlib.Path('payload')
-          m = json.loads((p/'release.json').read_text())
-          assert m['tag'] == 'v0.5.1' and m['prerelease'] is True
-          assert m['archive'] == 'Armonix-macOS-AppleSilicon.zip'
-          assert hashlib.sha256((p/m['archive']).read_bytes()).hexdigest() == m['sha256']
-          PYTHON
-      - name: Create draft with verified assets and publish as prerelease
-        shell: bash
+      - name: Publish Armonix update
         run: |
           set -euo pipefail
-          gh release create v0.5.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title 'Armonix 0.5.1 — Experimental TUN' --draft --prerelease \
+          gh release create v1.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title 'Armonix 1.1' --draft --prerelease \
             --notes-file payload/RELEASE-NOTES.md \
-            payload/Armonix-macOS-AppleSilicon.zip payload/SHA256SUMS.txt payload/INSTALL-fa.md
-          gh release edit v0.5.1 --repo "$GITHUB_REPOSITORY" --draft=false --prerelease
+            payload/Armonix-macOS-AppleSilicon.zip payload/Armonix-Android-arm64.apk \
+            payload/Armonix-launch.gif payload/SHA256SUMS.txt payload/INSTALL-fa.md
+          gh release edit v1.1 --repo "$GITHUB_REPOSITORY" --draft=false --prerelease

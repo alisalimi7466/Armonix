@@ -1,10 +1,14 @@
 {
-  "version": "0.5.1",
-  "tag": "v0.5.1",
+  "version": "1.1",
+  "tag": "v1.1",
   "prerelease": true,
-  "architecture": "arm64",
+  "android_source_commit": "ef2e4e5262f2d1e4af6602846f5ba1e4a9e09157",
   "minimum_macos": "14.0",
-  "archive": "Armonix-macOS-AppleSilicon.zip",
-  "sha256": "620e13f039a7e64675e13754cee278ae710808b8f7c787430fff74b0ca6f0c91",
-  "source_commit": "fc7f9731f50e27d893635fb44554d623781e4b31"
+  "minimum_android_api": 26,
+  "architecture": "arm64",
+  "assets": {
+    "Armonix-macOS-AppleSilicon.zip": "9ad783a2cf204c368f39a07b94816b8b8d0c3afe220d80750ff901e4e5c9872b",
+    "Armonix-Android-arm64.apk": "9b1965258d128130cbb1c7b9a51043d6c7627f6db3160fc00abd7d7e347f028c",
+    "Armonix-launch.gif": "a784613750e2fa9610d7417b16839bfc92112be4509a9a824066d92a43611539"
+  }
 }

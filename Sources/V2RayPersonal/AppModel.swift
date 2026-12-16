@@ -187,6 +187,7 @@ final class AppModel: ObservableObject {
             publicKey = key.publicKey.rawRepresentation.base64EncodedString()
             // Installation-scoped identity; never a hardware serial number.
             deviceID = SHA256.hash(data: key.publicKey.rawRepresentation).prefix(16).map { String(format: "%02x", $0) }.joined()
+            if let saved = UserDefaults.standard.string(forKey: "selected-profile-id"), let id = UUID(uuidString: saved), vault.profiles.contains(where: { $0.id == id }) { vault.selectedID = id }
             storageLoaded = true
         } catch { notice = L("خواندن ذخیره‌سازی امن ممکن نشد: ", "Secure storage unavailable: ") + error.localizedDescription }
     }
@@ -197,8 +198,9 @@ final class AppModel: ObservableObject {
         vault = next
     }
     func select(_ id: UUID) {
-        do { var next = vault; next.selectedID = id; try commit(next) }
-        catch { notice = error.localizedDescription }
+        guard storageLoaded, vault.profiles.contains(where: { $0.id == id }) else { return }
+        vault.selectedID = id
+        UserDefaults.standard.set(id.uuidString, forKey: "selected-profile-id")
     }
     func remove(_ id: UUID) {
         do {

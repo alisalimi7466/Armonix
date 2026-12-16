@@ -11,8 +11,8 @@ struct EnergyPolicy: Equatable {
         guard visible, !sleeping else { return nil }
         return thermalPressure ? 10 : lowPower ? 5 : 2
     }
-    var animate: Bool { visible && !sleeping && !thermalPressure }
-    var frameInterval: TimeInterval { lowPower ? 1.0 / 10 : 1.0 / 20 }
+    var animate: Bool { visible && !sleeping }
+    var frameInterval: TimeInterval { thermalPressure ? 1.0 / 5 : lowPower ? 1.0 / 12 : 1.0 / 24 }
     var probeConcurrency: Int { lowPower || thermalPressure ? 1 : 3 }
 }
 
@@ -51,7 +51,7 @@ final class EnergyState: ObservableObject {
         refresh()
     }
     func refresh() {
-        let visible = NSApp.isActive && NSApp.windows.contains { $0.isVisible && !$0.isMiniaturized && $0.occlusionState.contains(.visible) }
+        let visible = NSApp.windows.contains { $0.isVisible && !$0.isMiniaturized && $0.occlusionState.contains(.visible) }
         let next = EnergyPolicy(visible: visible && !screenSleeping, sleeping: sleeping,
                                 lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled,
                                 thermalPressure: ProcessInfo.processInfo.thermalState.rawValue >= ProcessInfo.ThermalState.serious.rawValue)

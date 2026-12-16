@@ -1,33 +1,26 @@
-# Armonix 0.5.1 — Experimental TUN
+# Armonix 1.1
 
-Ready-to-run macOS app for **Apple Silicon (M1 and later), macOS 14+**. No Xcode or separate core download is required.
+One app name and version on both platforms. Install this update over the existing Armonix app; do not uninstall or create a separate app. Existing bundle/package identifiers and the Android signing key are preserved.
 
-## Download and install / نصب
+## Launch animation rebuilt
 
-- Download **Armonix-macOS-AppleSilicon.zip** from Assets below; the automatic Source code archives are for development, not installation.
-- Disconnect and quit the previous version, extract the ZIP, then move **Armonix.app** to Applications.
-- This build has an ad-hoc integrity signature and is **not Apple-notarized**. Gatekeeper may require explicit approval for this specific trusted app in System Settings → Privacy & Security. Do not disable global system protections.
-- **فایل ZIP اپ را از Assets دانلود کنید، اتصال نسخهٔ قبلی را قطع کنید و اپ را ببندید. ZIP را باز و Armonix.app را به Applications منتقل کنید. Xcode لازم نیست.**
-- See **INSTALL-fa.md** for activation and network recovery. A Keychain prompt uses your Mac login password; enter it only in the system dialog.
+The spacecraft rests on a visible ground launch pad with no flame. After Launch, ignition begins after 0.45 seconds and grows gradually while the craft remains on the pad. Lift-off starts after 2.4 seconds. The spacecraft rises smoothly as the launch pad, clouds and labeled atmospheric layers move down through the camera. The sky darkens and star movement continues throughout the flight. The astronaut floats alongside the craft after lift-off.
 
-## Animation update
+The macOS renderer now uses an explicit live NSView clock instead of implicit SwiftUI layout transitions. A live test advanced over 100 frames in four seconds. Android uses the same deterministic flight phases and Canvas world/camera model; tests render distinct PNG frames across ignition, lift-off and continued ascent. See Armonix-launch.gif for the animation preview.
 
-Continuous star flight, flickering red/orange flame and gentle spacecraft/astronaut motion throughout connection. Animation pauses when hidden or sleeping, respects Reduce Motion, and uses 10 fps in Low Power Mode (20 fps normally).
+Rendering stops while hidden. Battery saver lowers frame rate rather than skipping the launch. System reduced-motion accessibility preferences remain respected.
 
-## Included
+## App updates and macOS prompts
 
-Embedded Xray, profile/subscription management, flag avatars, isolated HTTPS latency tests and sorting, subscription filters, speed test, Persian/English, light/dark themes, space UI, energy-aware animation/metrics, system proxy mode and an experimental native utun mode.
+Both apps display version 1.1 and offer Check for updates in Settings. This checks GitHub Releases and opens the newer release for download; it does not silently replace the app or bypass the operating system's installation approval.
 
-## Experimental status — important
+macOS server selection now saves only its non-secret selection identifier in normal preferences instead of rewriting the entire Keychain vault. Server credentials and the installation private key remain in Keychain. Use Always Allow for Armonix's own Keychain items from a fixed Applications location. Ad-hoc signing can still require approval after an app update. System proxy/TUN changes still need administrator authorization; this release does not install a permanent privileged service.
 
-Privileged TUN activation, route/DNS restoration, crash recovery and actual IPv6/UDP/sleep-wake behavior have **not** been validated with administrator authorization on the user's Mac. Compilation, configuration validation and targeted tests are not production approval. The TUN mode is opt-in. The system proxy mode remains available.
+## Install and limitations
 
-No kill switch or universal DNS/IPv6 leak-protection claim is made. Local/special routes may remain outside TUN. There is no Developer ID identity or Apple notarization. This release must not be presented as a fully audited or stable VPN.
+- macOS: Apple Silicon, macOS 14+. Quit/disconnect the previous version, extract the ZIP and replace Armonix.app in Applications. No Xcode or separate core download. Ad-hoc signed; not Apple-notarized. Gatekeeper may require explicit approval for this specific app.
+- Android: Android 8+, ARM64. Install the APK over the previous app to retain encrypted profiles. Signed with the same private owner key as the previous Android release.
 
-No personal profiles, subscription credentials or Keychain keys are included in these assets.
+Experimental network status remains unchanged: privileged macOS TUN/DNS recovery and physical-device Android IPv6/UDP/suspend/network-change behavior have not been comprehensively validated. No kill switch claim. Android does not yet have every macOS feature. No personal server credentials or private signing material are bundled.
 
-## Verification
-
-Compare the downloaded ZIP's SHA-256 with **SHA256SUMS.txt**. The app and nested executables were ad-hoc signed and verified on macOS before packaging. The release workflow checks the archive checksum before publishing.
-
-Source snapshot: https://github.com/alisalimi7466/Armonix/commit/fc7f9731f50e27d893635fb44554d623781e4b31
+Checksums, nested macOS signatures, Android v2/v3 signature, release builds, model/parser tests and flight-rendering tests are checked before publication.
