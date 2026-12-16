@@ -1,0 +1,37 @@
+name: Publish signed Android alpha
+on:
+  push:
+    branches: [main]
+    paths: ['Distribution/Android/release.json', '.github/workflows/publish-android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-android-v0.1.0
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Fetch and verify signed APK
+        run: |
+          set -euo pipefail
+          mkdir -p payload
+          for file in Armonix-Android-arm64.apk SHA256SUMS.txt INSTALL-fa.md RELEASE-NOTES.md release.json; do
+            curl --fail --silent --show-error --location --retry 3 --proto '=https' \
+              -H "Authorization: Bearer ${GH_TOKEN}" -H 'Accept: application/vnd.github.raw+json' \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/contents/Distribution/Android/${file}?ref=${GITHUB_SHA}" \
+              --output "payload/${file}"
+          done
+          (cd payload && sha256sum --strict --check SHA256SUMS.txt)
+      - name: Publish Android alpha
+        run: |
+          set -euo pipefail
+          gh release create android-v0.1.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title 'Armonix Android 0.1.0 — Alpha' --draft --prerelease \
+            --notes-file payload/RELEASE-NOTES.md \
+            payload/Armonix-Android-arm64.apk payload/SHA256SUMS.txt payload/INSTALL-fa.md
+          gh release edit android-v0.1.0 --repo "$GITHUB_REPOSITORY" --draft=false --prerelease

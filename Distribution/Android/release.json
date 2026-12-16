@@ -1,0 +1,11 @@
+{
+  "version": "0.1.0-alpha",
+  "tag": "android-v0.1.0",
+  "prerelease": true,
+  "architecture": "arm64-v8a",
+  "minimum_android_api": 26,
+  "source_commit": "070cfa1dece28c2e0264f0e1d39131b60a77d33c",
+  "apk": "Armonix-Android-arm64.apk",
+  "sha256": "1b61986bdffa23d77ad39b50224f141442ba9a50657818a22a7d233d093356c4",
+  "certificate_sha256": "c573e0f392e35b192af66d0af6ee93442872da744f26fbcb0a09f4505119042b"
+}
