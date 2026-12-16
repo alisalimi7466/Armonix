@@ -21,7 +21,7 @@ public final class MainActivity extends Activity {
     private JSONArray profiles=new JSONArray();private boolean readable=true;
     private LinearLayout root,body,nav;private TextView status,metrics;private Button launch;private SpaceView scene;
     private int tab=0;private String filter="All";private final Map<String,Long> latency=new HashMap<>();
-    private final ExecutorService worker=Executors.newSingleThreadExecutor();private final Handler handler=new Handler(Looper.getMainLooper());
+    private final ExecutorService worker=Executors.newFixedThreadPool(2);private final Handler handler=new Handler(Looper.getMainLooper());
     private boolean foreground=false,statsBusy=false,importing=false;private long lastStats=0;private int drawnState=-1;
     private boolean light(){return getSharedPreferences("settings",0).getBoolean("light",false);}
     private boolean fa(){return getSharedPreferences("settings",0).getBoolean("fa",true);}
@@ -75,7 +75,7 @@ public final class MainActivity extends Activity {
         visible.sort(Comparator.comparingLong(p->latency.getOrDefault(p.optString("id"),Long.MAX_VALUE)));
         for(JSONObject p:visible){String id=p.optString("id"),name=p.optString("name"),flag=flag(name);Long ms=latency.get(id);
             Button b=button(flag+"  "+name+(selected().equals(id)?"  ✓":"")+"\n"+p.optString("group")+"  ·  "+(ms==null?"—":ms==Long.MAX_VALUE?"failed":ms+" ms"),()->{getSharedPreferences("settings",0).edit().putString("selected",id).apply();draw();});
-            b.setOnLongClickListener(v->{new AlertDialog.Builder(this).setMessage(tr("حذف این کانفیگ؟","Delete this profile?")).setPositiveButton("Delete",(a,z)->{try{JSONArray next=new JSONArray();for(int i=0;i<profiles.length();i++)if(!profiles.getJSONObject(i).getString("id").equals(id))next.put(profiles.getJSONObject(i));new Vault(this).save(next);profiles=next;draw();}catch(Exception e){message("Save failed");}}).setNegativeButton("Cancel",null).show();return true;});add(b);
+            b.setOnLongClickListener(v->{if(importing){message("Import in progress");return true;}new AlertDialog.Builder(this).setMessage(tr("حذف این کانفیگ؟","Delete this profile?")).setPositiveButton("Delete",(a,z)->{try{JSONArray next=new JSONArray();for(int i=0;i<profiles.length();i++)if(!profiles.getJSONObject(i).getString("id").equals(id))next.put(profiles.getJSONObject(i));new Vault(this).save(next);profiles=next;draw();}catch(Exception e){message("Save failed");}}).setNegativeButton("Cancel",null).show();return true;});add(b);
         }
         if(visible.isEmpty())add(text(tr("کانفیگ یا لینک اشتراک را اضافه کن","Add a profile or subscription to get started"),16));
     }
@@ -101,8 +101,9 @@ public final class MainActivity extends Activity {
             try{int status=c.getResponseCode();if(status>=300&&status<400){address=new URL(url,c.getHeaderField("Location")).toString();continue;}if(status!=200)throw new Exception("HTTP error");try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1){if(out.size()+n>2097152)throw new Exception("Subscription too large");out.write(b,0,n);}return new String(out.toByteArray(),StandardCharsets.UTF_8);}}finally{c.disconnect();}}
         throw new Exception("Too many redirects");
     }
-    private boolean probing=false;
-    private void ping(){if(probing)return;probing=true;message("Testing HTTPS…");final List<JSONObject> queue=new ArrayList<>();for(int i=0;i<profiles.length();i++){JSONObject p=profiles.optJSONObject(i);if(filter.equals("All")||filter.equals(p.optString("group")))queue.add(p);}worker.execute(()->{try{Libv2ray.initCoreEnv(getFilesDir().getAbsolutePath(),"");for(JSONObject p:queue){long ms;try{ms=Libv2ray.measureOutboundDelay(ProfileParser.config(p.getString("source"),false,"1.1.1.1"),"https://www.gstatic.com/generate_204");}catch(Exception e){ms=-1;}long value=ms;runOnUiThread(()->{latency.put(p.optString("id"),value<0?Long.MAX_VALUE:value);if(foreground&&tab==1)draw();});}}finally{probing=false;}});}
+    private volatile boolean probing=false;
+    private volatile int probeGeneration=0;
+    private void ping(){if(probing)return;probing=true;final int generation=++probeGeneration;message("Testing HTTPS…");final List<JSONObject> queue=new ArrayList<>();for(int i=0;i<profiles.length();i++){JSONObject p=profiles.optJSONObject(i);if(filter.equals("All")||filter.equals(p.optString("group")))queue.add(p);}worker.execute(()->{try{Libv2ray.initCoreEnv(getFilesDir().getAbsolutePath(),"");for(JSONObject p:queue){if(generation!=probeGeneration||Thread.currentThread().isInterrupted())break;long ms;try{ms=Libv2ray.measureOutboundDelay(ProfileParser.config(p.getString("source"),false,"1.1.1.1"),"https://www.gstatic.com/generate_204");}catch(Exception e){ms=-1;}long value=ms;runOnUiThread(()->{if(generation!=probeGeneration)return;latency.put(p.optString("id"),value<0?Long.MAX_VALUE:value);if(foreground&&tab==1)draw();});}}finally{probing=false;}});}
     private void settings(){
         add(text(tr("تنظیمات مدار","Orbit settings"),24));
         add(button(tr("زبان: فارسی / English","Language: English / فارسی"),()->{getSharedPreferences("settings",0).edit().putBoolean("fa",!fa()).apply();draw();}));
@@ -116,6 +117,6 @@ public final class MainActivity extends Activity {
     private final Runnable tick=new Runnable(){public void run(){if(!foreground)return;int state=TunnelService.running?2:TunnelService.starting?1:0;if(state!=drawnState){drawnState=state;updateLaunch();if(scene!=null)scene.invalidate();}if(status!=null)status.setText(TunnelService.status);
         if(tab==0&&TunnelService.running&&!statsBusy){statsBusy=true;long now=SystemClock.elapsedRealtime();double seconds=lastStats==0?2:Math.max(.5,(now-lastStats)/1000.0);lastStats=now;worker.execute(()->{try{long down=0,up=0;var core=TunnelService.core;if(core!=null)for(String row:core.queryAllOutboundTrafficStats().split(";")){String[] p=row.split(",");if(p.length==3&&p[0].equals("proxy")){if(p[1].equals("downlink"))down+=Long.parseLong(p[2]);else if(p[1].equals("uplink"))up+=Long.parseLong(p[2]);}}long d=down,u=up;runOnUiThread(()->{if(metrics!=null)metrics.setText(String.format(Locale.US,"↓ %.2f Mbps     ↑ %.2f Mbps",d*8/seconds/1e6,u*8/seconds/1e6));});}catch(Exception ignored){}finally{statsBusy=false;}});}handler.postDelayed(this,2000);}};
     @Override protected void onResume(){super.onResume();foreground=true;lastStats=0;if(scene!=null)scene.visible(true);handler.removeCallbacks(tick);handler.post(tick);}
-    @Override protected void onPause(){foreground=false;if(scene!=null)scene.visible(false);handler.removeCallbacks(tick);super.onPause();}
-    @Override protected void onDestroy(){handler.removeCallbacks(tick);worker.shutdown();super.onDestroy();}
+    @Override protected void onPause(){foreground=false;probeGeneration++;if(scene!=null)scene.visible(false);handler.removeCallbacks(tick);super.onPause();}
+    @Override protected void onDestroy(){handler.removeCallbacks(tick);worker.shutdownNow();super.onDestroy();}
 }
