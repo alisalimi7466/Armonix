@@ -6,19 +6,20 @@ struct SpaceScene: View {
     let connected: Bool
     let reduceMotion: Bool
     var flightStart: Date? = nil
+    var frameInterval: TimeInterval = 1.0 / 20
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @Environment(\.colorScheme) private var scheme
     @State private var launchDate = Date()
-    @State private var settled = false
     private var motion: Bool { !reduceMotion && !systemReduceMotion }
     private let cyan = Color(red: 0.31, green: 0.82, blue: 0.82)
     var body: some View {
         GeometryReader { geometry in
             ZStack {
                 RadialGradient(colors: [cyan.opacity(0.13), .clear], center: .center, startRadius: 0, endRadius: 165)
-                TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !active || !motion || settled)) { context in
+                TimelineView(.animation(minimumInterval: frameInterval, paused: !active || !motion)) { context in
                     let t = active ? (motion ? max(0, context.date.timeIntervalSince(launchDate)) : 12) : 0
                     let altitude = active ? min(1, t / 10) : 0
+                    ZStack {
                     Canvas { drawing, size in
                         for index in 0..<42 {
                             let x = Double((index * 97 + 13) % 997) / 997 * size.width
@@ -50,23 +51,24 @@ struct SpaceScene: View {
                             }
                         }
                     }
-                }
                 VStack(spacing: 0) {
                     Spacecraft()
                         .frame(width: 90, height: 122)
                         .shadow(color: cyan.opacity(active ? 0.32 : 0.10), radius: 18)
                     if active {
                         Flame().fill(LinearGradient(colors: [.yellow, .orange, .red.opacity(0.85), .clear], startPoint: .top, endPoint: .bottom))
-                            .frame(width: 30, height: motion ? 69 : 40).offset(y: -8)
+                            .frame(width: motion ? 30 + sin(t * 11) * 3 : 30, height: motion ? 64 + sin(t * 14) * 12 : 40).offset(y: -8)
                             .shadow(color: .red.opacity(0.65), radius: 13)
                     } else { Color.clear.frame(width: 25, height: 35) }
                 }
-                .offset(y: active ? -38 : 46)
+                .offset(y: active ? -38 + (motion ? sin(t * 1.8) * 4 : 0) : 46)
                 .animation(motion ? .easeInOut(duration: 9) : nil, value: active)
                 Astronaut().frame(width: 38, height: 56)
-                    .rotationEffect(.degrees(active ? -12 : 12))
+                    .rotationEffect(.degrees(active ? -12 + (motion ? sin(t * 1.1) * 5 : 0) : 12))
                     .offset(x: min(geometry.size.width * 0.29, 135), y: active ? -38 : 25)
                     .animation(motion ? .easeInOut(duration: 1) : nil, value: active)
+                    }
+                }
                 VStack {
                     HStack {
                         Text(connected ? L("مدار برقرار", "ORBIT ESTABLISHED") : active ? L("در حال صعود", "ASCENDING") : L("سکوی پرتاب", "LAUNCH PAD"))
@@ -80,16 +82,9 @@ struct SpaceScene: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .clipped()
         }
-        .task(id: active) {
-            if active {
-                launchDate = flightStart ?? Date()
-                let remaining = max(0, 12 - Date().timeIntervalSince(launchDate))
-                settled = remaining == 0
-                if remaining > 0 {
-                    do { try await Task.sleep(nanoseconds: UInt64(remaining * 1_000_000_000)) } catch { return }
-                    settled = true
-                }
-            } else { settled = false }
+        .onAppear { launchDate = flightStart ?? Date() }
+        .onChange(of: active) { _, isActive in
+            if isActive { launchDate = flightStart ?? Date() }
         }
         
         .accessibilityElement(children: .ignore)

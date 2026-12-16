@@ -1,4 +1,4 @@
-# Armonix 0.5.0 — Experimental TUN
+# Armonix 0.5.1 — Experimental TUN
 
 Ready-to-run macOS app for **Apple Silicon (M1 and later), macOS 14+**. No Xcode or separate core download is required.
 
@@ -9,6 +9,10 @@ Ready-to-run macOS app for **Apple Silicon (M1 and later), macOS 14+**. No Xcode
 - This build has an ad-hoc integrity signature and is **not Apple-notarized**. Gatekeeper may require explicit approval for this specific trusted app in System Settings → Privacy & Security. Do not disable global system protections.
 - **فایل ZIP اپ را از Assets دانلود کنید، اتصال نسخهٔ قبلی را قطع کنید و اپ را ببندید. ZIP را باز و Armonix.app را به Applications منتقل کنید. Xcode لازم نیست.**
 - See **INSTALL-fa.md** for activation and network recovery. A Keychain prompt uses your Mac login password; enter it only in the system dialog.
+
+## Animation update
+
+Continuous star flight, flickering red/orange flame and gentle spacecraft/astronaut motion throughout connection. Animation pauses when hidden or sleeping, respects Reduce Motion, and uses 10 fps in Low Power Mode (20 fps normally).
 
 ## Included
 

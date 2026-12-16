@@ -11,7 +11,8 @@ struct EnergyPolicy: Equatable {
         guard visible, !sleeping else { return nil }
         return thermalPressure ? 10 : lowPower ? 5 : 2
     }
-    var animate: Bool { visible && !sleeping && !lowPower && !thermalPressure }
+    var animate: Bool { visible && !sleeping && !thermalPressure }
+    var frameInterval: TimeInterval { lowPower ? 1.0 / 10 : 1.0 / 20 }
     var probeConcurrency: Int { lowPower || thermalPressure ? 1 : 3 }
 }
 

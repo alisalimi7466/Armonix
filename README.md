@@ -1,3 +1,7 @@
+# Armonix 0.5.1
+
+Continuous space animation restored during connection. Hidden windows pause rendering; Low Power Mode uses 10 fps. Existing experimental TUN limitations still apply.
+
 # Armonix
 
 A personal macOS client built with SwiftUI and an embedded Xray core. Current source: **0.5.0, experimental TUN**. Apple Silicon; macOS 14+.

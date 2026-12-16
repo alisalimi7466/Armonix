@@ -1,4 +1,4 @@
-name: Publish Armonix 0.5.0
+name: Publish Armonix 0.5.1
 on:
   push:
     branches: [main]
@@ -9,7 +9,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: publish-armonix-v0.5.0
+  group: publish-armonix-v0.5.1
   cancel-in-progress: false
 jobs:
   publish:
@@ -34,7 +34,7 @@ jobs:
           import json, hashlib, pathlib
           p = pathlib.Path('payload')
           m = json.loads((p/'release.json').read_text())
-          assert m['tag'] == 'v0.5.0' and m['prerelease'] is True
+          assert m['tag'] == 'v0.5.1' and m['prerelease'] is True
           assert m['archive'] == 'Armonix-macOS-AppleSilicon.zip'
           assert hashlib.sha256((p/m['archive']).read_bytes()).hexdigest() == m['sha256']
           PYTHON
@@ -42,8 +42,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh release create v0.5.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title 'Armonix 0.5.0 — Experimental TUN' --draft --prerelease \
+          gh release create v0.5.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title 'Armonix 0.5.1 — Experimental TUN' --draft --prerelease \
             --notes-file payload/RELEASE-NOTES.md \
             payload/Armonix-macOS-AppleSilicon.zip payload/SHA256SUMS.txt payload/INSTALL-fa.md
-          gh release edit v0.5.0 --repo "$GITHUB_REPOSITORY" --draft=false --prerelease
+          gh release edit v0.5.1 --repo "$GITHUB_REPOSITORY" --draft=false --prerelease

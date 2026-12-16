@@ -93,7 +93,7 @@ struct ContentView: View {
                 Text(engine.internetReady ? L("مسیر اینترنت بررسی شد. حالا آرام و سبک ادامه بده.", "Internet route verified. Keep moving, effortlessly.") : L("یک مسیر انتخاب کن؛ ما رو به بالا حرکت می‌کنیم.", "Choose a route. We’ll take it from here."))
                     .font(.callout).foregroundStyle(.secondary)
             }
-            SpaceScene(active: engine.busy, connected: engine.internetReady, reduceMotion: store.reducedMotion || !energy.policy.animate, flightStart: engine.connectedAt)
+            SpaceScene(active: engine.busy, connected: engine.internetReady, reduceMotion: store.reducedMotion || !energy.policy.animate, flightStart: engine.connectedAt, frameInterval: energy.policy.frameInterval)
                 .frame(height: 270)
             Button {
                 Task {
