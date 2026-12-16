@@ -8,7 +8,7 @@ final class SpaceView extends View {
     private final Paint p=new Paint(3);
     private final long birth=SystemClock.elapsedRealtime();
     private boolean foreground=true;
-    SpaceView(Context c){super(c);setLayerType(View.LAYER_TYPE_SOFTWARE,null);setContentDescription("Armonix spacecraft ascending through space");}
+    SpaceView(Context c){super(c);setContentDescription("Armonix spacecraft ascending through space");}
     void visible(boolean value){foreground=value;if(value)invalidate();}
     @Override protected void onDraw(Canvas c){
         super.onDraw(c);float w=getWidth(),h=getHeight(),d=getResources().getDisplayMetrics().density;
@@ -25,6 +25,6 @@ final class SpaceView extends View {
         p.setColor(Color.rgb(13,42,61));c.drawCircle(0,-23,12,p);p.setColor(Color.CYAN);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2);c.drawCircle(0,-23,13,p);p.setStyle(Paint.Style.FILL);p.setColor(Color.WHITE);c.drawOval(-7,-31,-3,-23,p);
         p.setColor(Color.rgb(22,72,78));p.setTextSize(15);p.setTypeface(Typeface.create("sans-serif-rounded",Typeface.BOLD));c.drawText("A",-5,20,p);
         c.save();c.translate(83,-5+(float)Math.sin(phase)*5);c.rotate((float)Math.sin(phase)*7);p.setColor(Color.LTGRAY);c.drawRoundRect(-10,6,10,30,5,5,p);c.drawCircle(0,0,14,p);p.setColor(Color.rgb(20,76,100));c.drawRoundRect(-10,-5,10,5,5,5,p);p.setColor(Color.LTGRAY);c.drawLine(-6,27,-10,42,p);c.drawLine(6,27,10,42,p);c.restore();c.restore();
-        if(foreground&&isShown()&&!reduced){PowerManager power=(PowerManager)getContext().getSystemService(Context.POWER_SERVICE);postInvalidateDelayed(power.isPowerSaveMode()?100:50);}
+        if(foreground&&isShown()&&!reduced){PowerManager power=(PowerManager)getContext().getSystemService(Context.POWER_SERVICE);int interval=power.isPowerSaveMode()||!flying?100:50;if(Build.VERSION.SDK_INT>=29&&power.getCurrentThermalStatus()>=PowerManager.THERMAL_STATUS_SEVERE)interval=200;postInvalidateDelayed(interval);}
     }
 }
