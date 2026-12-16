@@ -1,0 +1,2 @@
+07b66f4ca954cbb77e25a93d7a7c94ecf0d733dca65ec91ba845a22e56b7c8a2  Armonix-Android-unsigned.apk
+00ef9948f843fe395d2440ae3ef41405b8040a6d5d46493bd1902ac0ee6deae7  apksigner.jar
