@@ -18,7 +18,7 @@ public final class TunnelService extends VpnService {
     @Override public int onStartCommand(Intent intent,int flags,int id){
         if(intent==null||"STOP".equals(intent.getAction())){worker.execute(()->{cleanup();status="Ready for launch";stopSelf();});return START_NOT_STICKY;}
         if(starting||running)return START_NOT_STICKY;
-        startedAt=SystemClock.elapsedRealtime();starting=true;status="Preparing tunnel…";
+        startedAt=SystemClock.elapsedRealtime();starting=true;status="Preparing tunnel…";SpaceView.flightChanged();
         NotificationManager nm=getSystemService(NotificationManager.class);nm.createNotificationChannel(new NotificationChannel("vpn","Armonix VPN",NotificationManager.IMPORTANCE_LOW));
         PendingIntent open=PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class),PendingIntent.FLAG_IMMUTABLE);
         PendingIntent stop=PendingIntent.getService(this,1,new Intent(this,TunnelService.class).setAction("STOP"),PendingIntent.FLAG_IMMUTABLE);
@@ -45,7 +45,7 @@ public final class TunnelService extends VpnService {
     private synchronized void cleanup(){
         try{if(core!=null)core.stopLoop();}catch(Exception ignored){}core=null;
         try{if(tun!=null)tun.close();}catch(Exception ignored){}tun=null;
-        running=ready=starting=false;stopForeground(STOP_FOREGROUND_REMOVE);
+        running=ready=starting=false;SpaceView.flightChanged();stopForeground(STOP_FOREGROUND_REMOVE);
     }
     @Override public void onRevoke(){worker.execute(()->{cleanup();status="VPN permission revoked";stopSelf();});super.onRevoke();}
     @Override public void onDestroy(){worker.execute(this::cleanup);worker.shutdown();super.onDestroy();}

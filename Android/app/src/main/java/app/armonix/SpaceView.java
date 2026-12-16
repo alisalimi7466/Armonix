@@ -5,6 +5,9 @@ import android.os.*;
 import android.view.View;
 
 final class SpaceView extends View {
+    private static final java.util.Set<SpaceView> observers=java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+    static void flightChanged(){synchronized(observers){for(SpaceView view:observers)view.postInvalidate();}}
+    @Override protected void onAttachedToWindow(){super.onAttachedToWindow();synchronized(observers){observers.add(this);}invalidate();}
     private final FlightRenderer renderer=new FlightRenderer();
     private final PowerManager power;
     private boolean foreground=true;
@@ -19,5 +22,5 @@ final class SpaceView extends View {
         removeCallbacks(frame);
         if(active&&foreground&&isShown()&&!reduced){int interval=power.isPowerSaveMode()?83:42;if(Build.VERSION.SDK_INT>=29&&power.getCurrentThermalStatus()>=PowerManager.THERMAL_STATUS_SEVERE)interval=200;postDelayed(frame,interval);}
     }
-    @Override protected void onDetachedFromWindow(){removeCallbacks(frame);super.onDetachedFromWindow();}
+    @Override protected void onDetachedFromWindow(){synchronized(observers){observers.remove(this);}removeCallbacks(frame);super.onDetachedFromWindow();}
 }
