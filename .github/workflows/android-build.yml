@@ -41,7 +41,7 @@ jobs:
           echo 'Unsigned build staging only. Install the signed APK from Releases.' > Build/README.md
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git checkout -B android-build-v0.1.0
+          git checkout -b "android-build-${GITHUB_SHA}"
           git add -f Build
           git commit -m 'Stage verified Android alpha for private owner signing'
-          git push origin android-build-v0.1.0
+          git push origin "android-build-${GITHUB_SHA}"
